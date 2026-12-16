@@ -20,7 +20,7 @@ Layout inside `src/Serilog.Sinks.MicrosoftTeams.Alternative`:
 - `LoggerConfigurationMicrosoftTeamsExtensions.cs`: the public entry point, namespace `Serilog`, two
   `WriteTo.MicrosoftTeams(...)` overloads. One takes the individual parameters and builds a
   `MicrosoftTeamsSinkOptions`, the other takes that options object. Both end in the same line that
-  wraps `MicrosoftTeamsSink` into a `PeriodicBatchingSink`.
+  hands `MicrosoftTeamsSink` and its `BatchingOptions` to the batching built into Serilog.
 - `Sinks/MicrosoftTeams/Alternative/MicrosoftTeamsSink.cs`: the sink itself, an
   `IBatchedLogEventSink`. `EmitBatchAsync` groups the events with `GetMessagesToSend` and posts them
   with `PostMessages`. The private helpers `CreateMessageCard`, `CreateMessage`, `GetChannelUri`,
@@ -79,6 +79,8 @@ dotnet test src/Serilog.Sinks.MicrosoftTeams.Alternative.sln
 - `NU1803` (HTTP source usage during restore) is the one warning suppressed via `NoWarn`. Fix
   warnings instead of extending that list. `NuGetAudit` and `NuGetAuditMode=all` are on, so a
   vulnerable transitive package fails the build too.
+- `WireMock.Net` stays on 2.34.0 for now. 2.35.0 and 2.36.0 pull in `Microsoft.Bcl.Cryptography`
+  10.0.2, which fails restore with `NU1903` (checked on 2026-12-16).
 - `GenerateDocumentationFile` from `src/Directory.Build.props` plus `TreatWarningsAsErrors` means a
   missing XML doc comment (`CS1591`) is a build error, not a hint.
 - Versions come from GitVersion.MsBuild out of the git tags, for example `1.5.1-1` for the first

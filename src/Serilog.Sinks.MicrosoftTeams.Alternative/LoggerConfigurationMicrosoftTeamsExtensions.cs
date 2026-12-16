@@ -105,14 +105,13 @@ public static class LoggerConfigurationMicrosoftTeamsExtensions
             throw new ArgumentException("The webhook URI is empty.", nameof(microsoftTeamsSinkOptions));
         }
 
-        var batchingOptions = new PeriodicBatchingSinkOptions()
+        var batchingOptions = new BatchingOptions()
         {
             BatchSizeLimit = microsoftTeamsSinkOptions.BatchSizeLimit,
-            Period = microsoftTeamsSinkOptions.Period,
+            BufferingTimeLimit = microsoftTeamsSinkOptions.Period,
             QueueLimit = microsoftTeamsSinkOptions.QueueLimit
         };
 
-        var batchingSink = new PeriodicBatchingSink(new MicrosoftTeamsSink(microsoftTeamsSinkOptions), batchingOptions);
-        return loggerSinkConfiguration.Sink(batchingSink, restrictedToMinimumLevel);
+        return loggerSinkConfiguration.Sink(new MicrosoftTeamsSink(microsoftTeamsSinkOptions), batchingOptions, restrictedToMinimumLevel);
     }
 }

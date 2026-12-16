@@ -62,11 +62,7 @@ public class MicrosoftTeamsSink : IBatchedLogEventSink, IDisposable
     /// <param name="events">The events to emit.</param>
     /// <returns></returns>
     /// <exception cref="LoggingFailedException">Received failed result {result.StatusCode} when posting events to Microsoft Teams</exception>
-    /// <remarks>
-    /// Override either <see cref="M:Serilog.Sinks.PeriodicBatching.IBatchedLogEventSink.EmitBatch(System.Collections.Generic.IEnumerable{Serilog.Events.LogEvent})" /> or <see cref="M:Serilog.Sinks.PeriodicBatching.IBatchedLogEventSink.EmitBatchAsync(System.Collections.Generic.IEnumerable{Serilog.Events.LogEvent})" />,
-    /// not both. Overriding EmitBatch() is preferred.
-    /// </remarks>
-    public async Task EmitBatchAsync(IEnumerable<LogEvent> events)
+    public async Task EmitBatchAsync(IReadOnlyCollection<LogEvent> events)
     {
         var messages = this.GetMessagesToSend(events);
         await this.PostMessages(messages);
@@ -84,8 +80,8 @@ public class MicrosoftTeamsSink : IBatchedLogEventSink, IDisposable
 
     /// <inheritdoc cref="IDisposable" />
     /// <summary>
-    /// Disposes the <see cref="HttpClient"/> owned by this sink. The surrounding
-    /// <see cref="PeriodicBatchingSink"/> calls this when it is disposed itself.
+    /// Disposes the <see cref="HttpClient"/> owned by this sink. The batching sink of Serilog
+    /// that wraps this one calls this when it is disposed itself.
     /// </summary>
     public void Dispose()
     {
